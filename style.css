@@ -21,6 +21,39 @@ body {
     line-height: 1.6;
 }
 
+.home-location {
+    margin-top: 25px;
+    padding: 16px 20px;
+    background: #f5efff;
+    border-left: 4px solid #a78bca;
+    border-radius: 12px;
+    width: fit-content;
+}
+
+.home-location span {
+    color: #8064a2;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.home-location h3 {
+    color: #514064;
+    font-size: 17px;
+    margin: 6px 0;
+}
+
+.home-location a {
+    color: #8064a2;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-location a:hover {
+    text-decoration: underline;
+}
+
 img {
     max-width: 100%;
     display: block;
