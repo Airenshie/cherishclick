@@ -11,8 +11,16 @@ const packageInput = document.getElementById("package");
 const priceDisplay = document.getElementById("price");
 const bookingList = document.getElementById("bookingList");
 const dateInput = document.getElementById("date");
-const eventLocationInput = document.getElementById("eventLocation");
-const venueAddressInput = document.getElementById("location");
+
+const eventLocation = document.getElementById("eventLocation");
+const homeAddressSection = document.getElementById("homeAddressSection");
+const homeAddress = document.getElementById("homeAddress");
+
+const findLocationBtn = document.getElementById("findLocationBtn");
+const mapContainer = document.getElementById("mapContainer");
+const mapFrame = document.getElementById("mapFrame");
+const openGoogleMaps = document.getElementById("openGoogleMaps");
+const mapMessage = document.getElementById("mapMessage");
 
 function getBookings() {
     return JSON.parse(localStorage.getItem(KEY)) || [];
@@ -46,8 +54,9 @@ function selectPackage(name) {
         block: "start"
     });
 }
+
 document.querySelectorAll(".package-card button").forEach(button => {
-    button.addEventListener("click", function () {
+    button.addEventListener("click", function() {
         const card = this.closest(".package-card");
         const name = card.querySelector("h3").textContent.trim();
 
@@ -55,20 +64,84 @@ document.querySelectorAll(".package-card button").forEach(button => {
     });
 });
 
-form.addEventListener("submit", function (event) {
+eventLocation.addEventListener("change", function() {
+
+    if (eventLocation.value === "Home Service") {
+
+        homeAddressSection.hidden = false;
+        homeAddress.required = true;
+
+    } else {
+
+        homeAddressSection.hidden = true;
+        homeAddress.required = false;
+
+        homeAddress.value = "";
+        mapContainer.hidden = true;
+        mapFrame.src = "";
+        openGoogleMaps.href = "#";
+        mapMessage.textContent = "";
+    }
+
+});
+
+findLocationBtn.addEventListener("click", function() {
+
+    const address = homeAddress.value.trim();
+
+    if (address === "") {
+        mapMessage.textContent =
+            "Please enter your complete home address first.";
+        return;
+    }
+
+    const completeAddress = address + ", Philippines";
+    const encodedAddress = encodeURIComponent(completeAddress);
+    
+    mapFrame.src =
+        "https://www.google.com/maps?q=" +
+        encodedAddress +
+        "&output=embed";
+    
+    openGoogleMaps.href =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodedAddress;
+
+    mapContainer.hidden = false;
+
+    mapMessage.textContent =
+        "Map location loaded. Please check if the pin is correct.";
+
+});
+
+homeAddress.addEventListener("input", function() {
+    mapContainer.hidden = true;
+    mapFrame.src = "";
+    openGoogleMaps.href = "#";
+    mapMessage.textContent = "";
+});
+
+form.addEventListener("submit", function(event) {
+
     event.preventDefault();
 
     const selectedPackage = packageInput.value;
-    const eventLocation = eventLocationInput.value;
-    const venueAddress = venueAddressInput.value.trim();
+    const selectedLocation = eventLocation.value;
+    const address = homeAddress.value.trim();
 
     if (!prices[selectedPackage]) {
         alert("Please select a valid package.");
         return;
     }
 
-    if (!eventLocation || !venueAddress) {
-        alert("Please complete your event location and venue address.");
+    if (!selectedLocation) {
+        alert("Please select an event location.");
+        return;
+    }
+
+    if (selectedLocation === "Home Service" && !address) {
+        alert("Please enter your complete home address.");
+        homeAddress.focus();
         return;
     }
 
@@ -87,18 +160,24 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
+
     const booking = {
         reference: "CC" + Date.now().toString().slice(-7),
         name: document.getElementById("name").value,
         contact: document.getElementById("contact").value,
         email: document.getElementById("email").value,
         event: document.getElementById("event").value,
+
         package: selectedPackage,
         date: date,
         time: time,
 
-        eventLocation: eventLocation,
-        location: venueAddress,
+        eventLocation: selectedLocation,
+        homeAddress: selectedLocation === "Home Service" ? address : "",
+
+        location: selectedLocation === "Home Service"
+            ? address
+            : selectedLocation,
 
         requests: document.getElementById("requests").value,
         price: prices[selectedPackage],
@@ -114,11 +193,14 @@ form.addEventListener("submit", function (event) {
     );
 
     form.reset();
+    eventLocation.dispatchEvent(new Event("change"));
+
     updatePrice();
     showBookings();
 });
 
 function showBookings() {
+
     const bookings = getBookings();
 
     bookingList.innerHTML = "";
@@ -130,6 +212,7 @@ function showBookings() {
     }
 
     bookings.forEach((booking, index) => {
+
         const card = document.createElement("div");
         card.className = "booking-card";
 
@@ -145,11 +228,17 @@ function showBookings() {
             "Event: " + booking.event,
             "Date: " + booking.date,
             "Time: " + booking.time,
-            "Event Location: " + (booking.eventLocation || "Not specified"),
-            "Venue Address: " + (booking.location || "Not specified"),
+            "Event Location: " + (booking.eventLocation || booking.location || "Not specified")
+        ];
+
+        if (booking.eventLocation === "Home Service" || (!booking.eventLocation && booking.homeAddress)) {
+            details.push("Home / Event Address: " + booking.homeAddress);
+        }
+
+        details.push(
             "Price: ₱" + Number(booking.price).toLocaleString("en-PH"),
             "Status: " + booking.status
-        ];
+        );
 
         details.forEach(detail => {
             const p = document.createElement("p");
@@ -157,22 +246,27 @@ function showBookings() {
             card.appendChild(p);
         });
 
-        const cancelButton = document.createElement("button");
+const cancelButton = document.createElement("button");
         cancelButton.type = "button";
         cancelButton.textContent = "Cancel Booking";
 
-        cancelButton.addEventListener("click", function () {
+        cancelButton.addEventListener("click", function() {
+
             if (confirm("Are you sure you want to cancel this booking?")) {
+
                 const updated = getBookings();
 
                 updated.splice(index, 1);
+
                 saveBookings(updated);
                 showBookings();
             }
+
         });
 
         card.appendChild(cancelButton);
         bookingList.appendChild(card);
+
     });
 }
 
