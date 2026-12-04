@@ -51,7 +51,7 @@
             alt="Guests enjoying an open-air photo booth">
     </div>
 </section>
-
+    
 <section class="about section" id="about">
     <p class="small-title">GET TO KNOW US</p>
     <h2>About <span>CherishClick</span></h2>
@@ -68,7 +68,7 @@
         gathering, we're here to make every snap worth remembering!
     </p>
 </section>
-
+    
 <section class="packages section" id="packages">
     <div class="section-title">
         <p class="small-title">OUR PHOTO BOOTH SERVICES</p>
@@ -85,7 +85,6 @@
                     alt="Guests posing together at a photo booth"
                     loading="lazy">
             </div>
-
             <div class="package-info">
                 <h3>Mini Click</h3>
                 <h2>₱2,500</h2>
@@ -108,7 +107,6 @@
                     alt="Guests having fun at a photo booth event"
                     loading="lazy">
             </div>
-
             <div class="package-info">
                 <h3>Party Click</h3>
                 <h2>₱4,000</h2>
@@ -131,7 +129,6 @@
                     alt="Open-air photo booth setup at an event"
                     loading="lazy">
             </div>
-
             <div class="package-info">
                 <h3>The Full Frame</h3>
                 <h2>₱6,000</h2>
@@ -162,13 +159,11 @@
             <h4>Choose a Package</h4>
             <p>Select the photo booth package you want.</p>
         </div>
-
         <div class="step">
             <h3>02</h3>
             <h4>Fill Out the Form</h4>
             <p>Enter your event and contact information.</p>
         </div>
-
         <div class="step">
             <h3>03</h3>
             <h4>Submit Your Booking</h4>
@@ -176,7 +171,7 @@
         </div>
     </div>
 </section>
-    
+
 <section class="booking section" id="booking">
     <div class="section-title">
         <p class="small-title">LET'S MAKE MEMORIES</p>
@@ -219,20 +214,56 @@
         <label for="time">Event Time</label>
         <input type="time" id="time" required>
 
-        <label for="eventLocation">Event Location</label>
-        <select id="eventLocation" required>
-            <option value="">Choose event location</option>
-            <option value="On-Location / Home Service">On-Location / Home Service</option>
-            <option value="Indoor Venue">Indoor Venue</option>
-            <option value="Outdoor Venue">Outdoor Venue</option>
-        </select>
+        <div class="form-group">
+            <label for="eventLocation">Event Location</label>
+            <select id="eventLocation" name="eventLocation" required>
+                <option value="">Select Event Location</option>
+                <option value="On-Location">On-Location</option>
+                <option value="Home Service">Home Service</option>
+            </select>
+        </div>
 
-        <label for="location">Venue Address</label>
-        <input
-            type="text"
-            id="location"
-            placeholder="Enter complete venue or home address"
-            required>
+        <div id="homeAddressSection" class="form-group" hidden>
+
+            <label for="homeAddress">Home / Event Address</label>
+
+            <input
+                type="text"
+                id="homeAddress"
+                name="homeAddress"
+                placeholder="Enter house number, street, barangay, and city"
+            >
+
+            <small>
+                Please provide your complete address so our staff can locate your event.
+            </small>
+
+            <button type="button" id="findLocationBtn">
+                Find Location
+            </button>
+
+            <p id="mapMessage" aria-live="polite"></p>
+
+            <div id="mapContainer" hidden>
+                <iframe
+                    id="mapFrame"
+                    title="Home Service Location Map"
+                    width="100%"
+                    height="300"
+                    style="border:0;"
+                    loading="lazy"
+                    allowfullscreen>
+                </iframe>
+
+                <a
+                    id="openGoogleMaps"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Open in Google Maps
+                </a>
+            </div>
+        </div>
 
         <label for="requests">Additional Requests</label>
         <textarea id="requests" placeholder="Any special requests?"></textarea>
@@ -248,7 +279,7 @@
 
     </form>
 </section>
-    
+
 <section class="mybookings section" id="mybookings">
     <div class="section-title">
         <p class="small-title">YOUR RESERVATIONS</p>
@@ -260,7 +291,7 @@
         <p class="empty-message">No bookings yet.</p>
     </div>
 </section>
-
+    
 <section class="contact section" id="contact">
     <p class="small-title">WE'D LOVE TO HEAR FROM YOU</p>
     <h2>Contact <span>CherishClick</span></h2>
