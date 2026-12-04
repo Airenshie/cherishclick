@@ -11,6 +11,8 @@ const packageInput = document.getElementById("package");
 const priceDisplay = document.getElementById("price");
 const bookingList = document.getElementById("bookingList");
 const dateInput = document.getElementById("date");
+const eventLocationInput = document.getElementById("eventLocation");
+const venueAddressInput = document.getElementById("location");
 
 function getBookings() {
     return JSON.parse(localStorage.getItem(KEY)) || [];
@@ -21,6 +23,7 @@ function saveBookings(bookings) {
 }
 
 const today = new Date();
+
 dateInput.min = new Date(
     today.getTime() - today.getTimezoneOffset() * 60000
 ).toISOString().split("T")[0];
@@ -43,7 +46,6 @@ function selectPackage(name) {
         block: "start"
     });
 }
-
 document.querySelectorAll(".package-card button").forEach(button => {
     button.addEventListener("click", function () {
         const card = this.closest(".package-card");
@@ -57,9 +59,16 @@ form.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const selectedPackage = packageInput.value;
+    const eventLocation = eventLocationInput.value;
+    const venueAddress = venueAddressInput.value.trim();
 
     if (!prices[selectedPackage]) {
         alert("Please select a valid package.");
+        return;
+    }
+
+    if (!eventLocation || !venueAddress) {
+        alert("Please complete your event location and venue address.");
         return;
     }
 
@@ -87,7 +96,10 @@ form.addEventListener("submit", function (event) {
         package: selectedPackage,
         date: date,
         time: time,
-        location: document.getElementById("location").value,
+
+        eventLocation: eventLocation,
+        location: venueAddress,
+
         requests: document.getElementById("requests").value,
         price: prices[selectedPackage],
         status: "Pending"
@@ -133,7 +145,8 @@ function showBookings() {
             "Event: " + booking.event,
             "Date: " + booking.date,
             "Time: " + booking.time,
-            "Location: " + booking.location,
+            "Event Location: " + (booking.eventLocation || "Not specified"),
+            "Venue Address: " + (booking.location || "Not specified"),
             "Price: ₱" + Number(booking.price).toLocaleString("en-PH"),
             "Status: " + booking.status
         ];
