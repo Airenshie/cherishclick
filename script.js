@@ -5,7 +5,6 @@ const prices = {
 };
 
 const KEY = "snapspotBookings";
-
 const form = document.getElementById("bookingForm");
 const packageInput = document.getElementById("package");
 const priceDisplay = document.getElementById("price");
@@ -13,14 +12,16 @@ const bookingList = document.getElementById("bookingList");
 const dateInput = document.getElementById("date");
 
 const eventLocation = document.getElementById("eventLocation");
-const homeAddressSection = document.getElementById("homeAddressSection");
-const homeAddress = document.getElementById("homeAddress");
+const studioSection = document.getElementById("studioSection");
+const homeSection = document.getElementById("homeSection");
+const eventAddress = document.getElementById("eventAddress");
 
-const findLocationBtn = document.getElementById("findLocationBtn");
-const mapContainer = document.getElementById("mapContainer");
+const studioMapButton = document.getElementById("studioMapButton");
+const findLocationButton = document.getElementById("findLocationButton");
+
+const mapSection = document.getElementById("mapSection");
 const mapFrame = document.getElementById("mapFrame");
-const openGoogleMaps = document.getElementById("openGoogleMaps");
-const mapMessage = document.getElementById("mapMessage");
+const openMaps = document.getElementById("openMaps");
 
 function getBookings() {
     return JSON.parse(localStorage.getItem(KEY)) || [];
@@ -38,7 +39,9 @@ dateInput.min = new Date(
 
 function updatePrice() {
     const price = prices[packageInput.value] || 0;
-    priceDisplay.textContent = "₱" + price.toLocaleString("en-PH");
+
+    priceDisplay.textContent =
+        "₱" + price.toLocaleString("en-PH");
 }
 
 packageInput.addEventListener("change", updatePrice);
@@ -66,59 +69,68 @@ document.querySelectorAll(".package-card button").forEach(button => {
 
 eventLocation.addEventListener("change", function() {
 
-    if (eventLocation.value === "Home Service") {
+    studioSection.classList.add("hidden");
+    homeSection.classList.add("hidden");
+    mapSection.classList.add("hidden");
 
-        homeAddressSection.hidden = false;
-        homeAddress.required = true;
+    eventAddress.required = false;
+    mapFrame.src = "";
+    openMaps.href = "#";
 
-    } else {
+    if (this.value === "studio") {
+        studioSection.classList.remove("hidden");
+        eventAddress.value = "";
+    }
 
-        homeAddressSection.hidden = true;
-        homeAddress.required = false;
-
-        homeAddress.value = "";
-        mapContainer.hidden = true;
-        mapFrame.src = "";
-        openGoogleMaps.href = "#";
-        mapMessage.textContent = "";
+    else if (this.value === "home") {
+        homeSection.classList.remove("hidden");
+        eventAddress.required = true;
     }
 
 });
 
-findLocationBtn.addEventListener("click", function() {
+function showMap(address) {
 
-    const address = homeAddress.value.trim();
-
-    if (address === "") {
-        mapMessage.textContent =
-            "Please enter your complete home address first.";
+    if (!address.trim()) {
+        alert("Please enter your complete event address.");
         return;
     }
 
-    const completeAddress = address + ", Philippines";
-    const encodedAddress = encodeURIComponent(completeAddress);
-    
-    mapFrame.src =
+    const encodedAddress = encodeURIComponent(address.trim());
+
+    const mapPreview =
         "https://www.google.com/maps?q=" +
         encodedAddress +
         "&output=embed";
-    
-    openGoogleMaps.href =
+
+    const googleMapsLink =
         "https://www.google.com/maps/search/?api=1&query=" +
         encodedAddress;
 
-    mapContainer.hidden = false;
+    mapFrame.src = mapPreview;
+    openMaps.href = googleMapsLink;
 
-    mapMessage.textContent =
-        "Map location loaded. Please check if the pin is correct.";
+    mapSection.classList.remove("hidden");
+}
+
+findLocationButton.addEventListener("click", function() {
+
+    showMap(eventAddress.value + ", Philippines");
 
 });
 
-homeAddress.addEventListener("input", function() {
-    mapContainer.hidden = true;
+studioMapButton.addEventListener("click", function() {
+
+    showMap("San Jose, Plaridel, Bulacan, Philippines");
+
+});
+
+eventAddress.addEventListener("input", function() {
+
+    mapSection.classList.add("hidden");
     mapFrame.src = "";
-    openGoogleMaps.href = "#";
-    mapMessage.textContent = "";
+    openMaps.href = "#";
+
 });
 
 form.addEventListener("submit", function(event) {
@@ -127,7 +139,7 @@ form.addEventListener("submit", function(event) {
 
     const selectedPackage = packageInput.value;
     const selectedLocation = eventLocation.value;
-    const address = homeAddress.value.trim();
+    const address = eventAddress.value.trim();
 
     if (!prices[selectedPackage]) {
         alert("Please select a valid package.");
@@ -139,9 +151,9 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
-    if (selectedLocation === "Home Service" && !address) {
-        alert("Please enter your complete home address.");
-        homeAddress.focus();
+    if (selectedLocation === "home" && !address) {
+        alert("Please enter your complete event address.");
+        eventAddress.focus();
         return;
     }
 
@@ -160,9 +172,9 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
-
     const booking = {
         reference: "CC" + Date.now().toString().slice(-7),
+
         name: document.getElementById("name").value,
         contact: document.getElementById("contact").value,
         email: document.getElementById("email").value,
@@ -172,12 +184,14 @@ form.addEventListener("submit", function(event) {
         date: date,
         time: time,
 
-        eventLocation: selectedLocation,
-        homeAddress: selectedLocation === "Home Service" ? address : "",
+        guests: document.getElementById("guests").value,
 
-        location: selectedLocation === "Home Service"
+        eventLocation: selectedLocation,
+        eventAddress: selectedLocation === "home" ? address : "",
+
+        location: selectedLocation === "home"
             ? address
-            : selectedLocation,
+            : "CherishClick Studio, San Jose, Plaridel, Bulacan",
 
         requests: document.getElementById("requests").value,
         price: prices[selectedPackage],
@@ -193,10 +207,12 @@ form.addEventListener("submit", function(event) {
     );
 
     form.reset();
+
     eventLocation.dispatchEvent(new Event("change"));
 
     updatePrice();
     showBookings();
+
 });
 
 function showBookings() {
@@ -220,6 +236,13 @@ function showBookings() {
         title.textContent = booking.package;
         card.appendChild(title);
 
+        const locationName =
+            booking.eventLocation === "studio"
+                ? "On the Studio"
+                : booking.eventLocation === "home"
+                    ? "Home Service"
+                    : (booking.location || "Not specified");
+
         const details = [
             "Reference: " + booking.reference,
             "Name: " + booking.name,
@@ -228,11 +251,12 @@ function showBookings() {
             "Event: " + booking.event,
             "Date: " + booking.date,
             "Time: " + booking.time,
-            "Event Location: " + (booking.eventLocation || booking.location || "Not specified")
+            "Guests: " + (booking.guests || "Not specified"),
+            "Event Location: " + locationName
         ];
 
-        if (booking.eventLocation === "Home Service" || (!booking.eventLocation && booking.homeAddress)) {
-            details.push("Home / Event Address: " + booking.homeAddress);
+        if (booking.eventLocation === "home" && booking.eventAddress) {
+            details.push("Event Address: " + booking.eventAddress);
         }
 
         details.push(
@@ -246,7 +270,7 @@ function showBookings() {
             card.appendChild(p);
         });
 
-const cancelButton = document.createElement("button");
+        const cancelButton = document.createElement("button");
         cancelButton.type = "button";
         cancelButton.textContent = "Cancel Booking";
 
@@ -268,6 +292,7 @@ const cancelButton = document.createElement("button");
         bookingList.appendChild(card);
 
     });
+
 }
 
 updatePrice();
